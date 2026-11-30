@@ -2,5 +2,5 @@
 azure_subscription_id = "00000000-0000-0000-0000-000000000000"
 github_owner          = "your-github-username"
 github_repo           = "egemen-portfolio"
-location              = "westeurope"
-aws_region            = "eu-central-1"
+location              = "swedencentral"
+aws_region            = "eu-north-1"

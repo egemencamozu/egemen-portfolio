@@ -5,7 +5,7 @@ variable "suffix" {
 
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 
 variable "api_base_url" {

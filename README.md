@@ -180,6 +180,13 @@ A custom domain adds about $10–15 a year.
 | The GA4 property and its measurement ID | Google Analytics is not one of the course's cloud providers. |
 | DNS records for the custom domain | They live at the domain registrar. |
 
+## Lessons learned
+
+- **AWS runs in `eu-north-1`.** The account is a "new AWS experience" project, locked to its home region by an AWS-managed service control policy (SCP). Only `eu-north-1`, `us-east-1` and `us-west-2` are allowed.
+- **Azure runs in `swedencentral`.** West Europe refused new customers for storage. Static Web Apps stays in `westeurope` because the service only supports a few regions.
+
+> **Before 30 May 2027:** the AWS account is on the Free plan until that date. Upgrade it to the Paid plan before then, or the AWS side of the site stops.
+
 ## Contribution
 
 | Member | Contribution |

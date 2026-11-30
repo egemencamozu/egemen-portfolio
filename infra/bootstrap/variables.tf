@@ -17,13 +17,13 @@ variable "github_repo" {
 variable "location" {
   description = "Azure region. Student subscriptions sometimes allow only some regions; change this if apply is refused."
   type        = string
-  default     = "westeurope"
+  default     = "swedencentral"
 }
 
 variable "aws_region" {
   description = "AWS region."
   type        = string
-  default     = "eu-central-1"
+  default     = "eu-north-1"
 }
 
 locals {

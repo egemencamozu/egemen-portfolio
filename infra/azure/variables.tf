@@ -35,7 +35,7 @@ variable "aws_state_bucket" {
 
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 
 variable "custom_domains" {

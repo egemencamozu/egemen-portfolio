@@ -15,7 +15,7 @@ The grade is about the cloud architecture; the site itself must also look except
 - API: `cd api && npm test` (tsc + node:test)
 - Lambda: `cd functions/image-processor && npm run typecheck && npm run build`
 - Web: `cd web && npm run dev` / `npm run build`
-- Terraform AWS: `terraform -chdir=infra/aws init -backend-config="bucket=<AWS_STATE_BUCKET>" -backend-config="region=eu-central-1"`
+- Terraform AWS: `terraform -chdir=infra/aws init -backend-config="bucket=<AWS_STATE_BUCKET>" -backend-config="region=eu-north-1"`
 - Terraform Azure: `terraform -chdir=infra/azure init -backend-config="storage_account_name=<AZURE_STATE_STORAGE_ACCOUNT>"`
 - Both stacks need TF_VAR_* values; see the `env:` block of `.github/workflows/deploy.yml`. Apply order: AWS, then Azure.
 
