@@ -185,7 +185,8 @@ A custom domain adds about $10–15 a year.
 ## Lessons learned
 
 - **AWS runs in `eu-north-1`.** The account is a "new AWS experience" project, locked to its home region by an AWS-managed service control policy (SCP). Only `eu-north-1`, `us-east-1` and `us-west-2` are allowed.
-- **Azure runs in `swedencentral`.** West Europe refused new customers for storage. Static Web Apps stays in `westeurope` because the service only supports a few regions.
+- **Azure runs in `swedencentral`, with Static Web Apps in `eastus2`.** West Europe refused new customers, first for storage and then for Static Web Apps. Static Web Apps only supports a few regions, so it could not follow the rest to `swedencentral`.
+- **A clean Azure install takes two applies.** On a clean environment the first `terraform apply` of `infra/azure` stops at the Function App with an azurerm provider bug ("inconsistent final plan", CORS block count) because the Static Web App hostname is unknown at plan time; running apply again completes it.
 
 > **Before 30 May 2027:** the AWS account is on the Free plan until that date. Upgrade it to the Paid plan before then, or the AWS side of the site stops.
 

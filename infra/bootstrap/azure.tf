@@ -48,6 +48,20 @@ resource "azurerm_resource_group" "app" {
   tags     = local.tags
 }
 
+# Needed by Functions Flex Consumption; the provider's automatic registration
+# does not cover it.
+resource "azurerm_resource_provider_registration" "app" {
+  name = "Microsoft.App"
+}
+
+# Lets the owner apply the Azure stack by hand: Owner alone cannot write
+# secrets into an RBAC Key Vault.
+resource "azurerm_role_assignment" "me_kv" {
+  scope                = azurerm_resource_group.app.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
 # ---------- GitHub Actions identity (OIDC, no client secret) ----------
 
 resource "azuread_application" "ci" {

@@ -15,7 +15,7 @@ variable "resource_group_name" {
 variable "static_web_app_location" {
   description = "Static Web Apps exists in fewer regions than other services."
   type        = string
-  default     = "westeurope"
+  default     = "eastus2"
 }
 
 variable "entra_web_client_id" {
