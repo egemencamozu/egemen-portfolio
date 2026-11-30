@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      skip_aws:
+        description: Skip the Lambda package, the AWS apply and the callback check
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,6 +55,7 @@ jobs:
           cache-dependency-path: functions/image-processor/package-lock.json
 
       - name: Package Lambda
+        if: ${{ !inputs.skip_aws }}
         working-directory: functions/image-processor
         run: npm ci && npm run build
 
@@ -71,6 +77,7 @@ jobs:
 
       # AWS first: the Azure stack reads its outputs (bucket, scoped key, callback secret).
       - name: Apply AWS
+        if: ${{ !inputs.skip_aws }}
         working-directory: infra/aws
         run: |
           terraform init -input=false \
@@ -95,6 +102,7 @@ jobs:
           echo "site_url=$(terraform output -raw site_url)" >> "$GITHUB_OUTPUT"
 
       - name: Check the Lambda callback points at the real API
+        if: ${{ !inputs.skip_aws }}
         working-directory: infra/aws
         run: |
           expected="$(cd ../azure && terraform output -raw api_base_url)/api/internal/media-processed"
