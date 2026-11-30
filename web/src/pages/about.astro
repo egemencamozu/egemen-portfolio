@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="About" section="about">
+  <main data-page="about" data-field="aside" data-field-x="0.76" data-field-y="0.46" data-field-scale="0.3" data-field-dim="0.75" data-field-y-mobile="0.2" data-field-scale-mobile="0.24">
+    <section class="about">
+      <h1 data-stream>Mostly <em>curious</em>.</h1>
+      <div class="cols">
+        <div>
+          <p class="big" data-stream>
+            I’m {SITE.firstName}, a final-year computer engineering student. I came to AI from the full-stack side:
+            Angular and Spring first, then cloud infrastructure, and now language models and the systems around them.
+          </p>
+          <p data-stream>
+            I like the parts of a project most people skip: what happens when something fails, what it costs to run,
+            and how to make it fast for the person on the other end. This site is one of those projects. It runs on
+            two clouds, Azure and AWS, for about a dollar a month.
+          </p>
+          <p data-stream>I’m open to new-grad roles and to building things together.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Studying</dt><dd>Computer Engineering, final year</dd></div>
+          <div><dt>Focus</dt><dd>AI, language models, cloud systems</dd></div>
+          <div><dt>Comfortable with</dt><dd>TypeScript, Angular, Java and Spring, Terraform, Azure, AWS</dd></div>
+        </dl>
+      </div>
+      <div class="row">
+        <a class="btn solid" id="cv-link" href="#" data-cv>Download my CV</a>
+        <a class="btn" href="/contact/">Say hello</a>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .about { padding: clamp(48px, 12vh, 140px) 0 80px; display: grid; gap: 40px; max-width: 760px; }
+  .cols { display: grid; gap: 36px; }
+  .facts { display: grid; gap: 16px; margin: 0; padding: 22px 0; border-top: 1px solid var(--ink); }
+  .facts dt { font-size: 14px; color: var(--mute); }
+  .facts dd { margin: 2px 0 0; }
+  @media (max-width: 760px) { .about { padding-top: 38vh; } }
+</style>
+
+<script>
+  import { cvUrl } from '../lib/api';
+  import { track } from '../lib/analytics';
+
+  document.addEventListener('astro:page-load', () => {
+    const a = document.getElementById('cv-link') as HTMLAnchorElement | null;
+    if (!a) return;
+    a.href = cvUrl();
+    a.addEventListener('click', () => track('cv_download'));
+  });
+</script>

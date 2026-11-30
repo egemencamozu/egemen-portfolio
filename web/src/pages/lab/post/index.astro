@@ -1,0 +1,50 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Note" section="lab">
+  <main data-page="post" data-field="layers" data-field-x="0.88" data-field-y="0.22" data-field-scale="0.15" data-field-dim="0.35" data-field-y-mobile="0.08" data-field-scale-mobile="0.12">
+    <article id="post" class="post" aria-live="polite">
+      <div class="skeleton" style="height:64px;width:70%;margin-top:120px"></div>
+    </article>
+    <p class="back"><a href="/lab/">← All notes</a></p>
+  </main>
+</Base>
+
+<style>
+  .post { padding: clamp(48px, 10vh, 120px) 0 24px; display: grid; gap: 24px; max-width: 760px; }
+  .back { padding: 24px 0 80px; }
+</style>
+
+<script>
+  import { formatDate, getPost, image, slugFromLocation } from '../../../lib/api';
+  import { renderMarkdown } from '../../../lib/markdown';
+  import { streamIn } from '../../../lib/stream';
+
+  document.addEventListener('astro:page-load', async () => {
+    const root = document.getElementById('post');
+    if (!root || !document.querySelector('[data-page="post"]')) return;
+    const slug = slugFromLocation('lab');
+    try {
+      if (!slug) throw Object.assign(new Error(), { status: 404 });
+      const p = await getPost(slug);
+      document.title = `${p.title} — Egemen Çamözü`;
+      const h1 = Object.assign(document.createElement('h1'), { textContent: p.title });
+      h1.dataset.stream = '';
+      const date = Object.assign(document.createElement('p'), { className: 'muted small', textContent: formatDate(p.publishedAt) });
+      const body = Object.assign(document.createElement('div'), { className: 'prose' });
+      body.innerHTML = renderMarkdown(p.body ?? ''); // escaped by renderMarkdown
+      const parts: Node[] = [date, h1];
+      if (p.cover) parts.push(image(p.cover, ''));
+      parts.push(body);
+      root.replaceChildren(...parts);
+      streamIn(root);
+    } catch (e) {
+      const notFound = (e as { status?: number }).status === 404;
+      root.replaceChildren(
+        Object.assign(document.createElement('h1'), { textContent: notFound ? 'This note isn’t here.' : 'Something went wrong.' }),
+        Object.assign(document.createElement('p'), { className: 'big', textContent: notFound ? 'It may have moved.' : 'Please try again in a moment.' }),
+      );
+    }
+  });
+</script>

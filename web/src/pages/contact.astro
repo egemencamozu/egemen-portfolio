@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="Contact" section="contact">
+  <main data-page="contact" data-field="ring" data-field-x="0.74" data-field-y="0.48" data-field-scale="0.27" data-field-dim="0.85" data-field-y-mobile="0.18" data-field-scale-mobile="0.2">
+    <section class="contact">
+      <h1 data-stream>Let’s <em>talk</em>.</h1>
+      <p class="big lede" data-stream>A role, a project, a question about something I wrote. Write it the way you would to a friend; I usually reply within a few days.</p>
+
+      <form id="contact-form" class="prompt" novalidate data-astro-reload>
+        <div class="two">
+          <div class="field-input"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required maxlength="100" /></div>
+          <div class="field-input"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" /></div>
+        </div>
+        <div class="field-input"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required maxlength="4000"></textarea></div>
+        <div class="visually-hidden" aria-hidden="true"><label for="c-web">Website</label><input id="c-web" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="row">
+          <button class="btn solid" type="submit">Send message</button>
+          <p id="contact-status" class="small" role="status" style="margin:0"></p>
+        </div>
+      </form>
+      {SITE.email && <p class="muted">Or email me directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>}
+    </section>
+  </main>
+</Base>
+
+<style>
+  .contact { padding: clamp(48px, 12vh, 140px) 0 80px; display: grid; gap: 26px; max-width: 640px; }
+  .contact > p { margin: 0; }
+  .prompt { display: grid; gap: 16px; padding: 20px; border: 1.5px solid var(--ink); border-radius: 18px; background: var(--panel); backdrop-filter: blur(6px); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  @media (max-width: 760px) { .contact { padding-top: 34vh; } }
+</style>
+
+<script>
+  import { sendContact } from '../lib/api';
+  import { field } from '../lib/field';
+  import { track } from '../lib/analytics';
+  import { streamIn } from '../lib/stream';
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
+    const started = Date.now();
+    const status = document.getElementById('contact-status')!;
+    form.addEventListener('input', () => field.pulse()); // the ring listens while you type
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (!data.name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email ?? '') || (data.message ?? '').trim().length < 5) {
+        status.textContent = 'Please add your name, a valid email and a short message.';
+        return;
+      }
+      const btn = form.querySelector('button')!;
+      btn.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        await sendContact({ ...data, startedAt: started });
+        track('contact_submit');
+        const done = document.createElement('p');
+        done.className = 'big';
+        done.dataset.stream = '';
+        done.textContent = `Thanks, ${data.name.trim().split(' ')[0]}. Your message reached me, and I’ll get back to you at ${data.email}.`;
+        form.replaceWith(done);
+        streamIn(done.parentElement!);
+        field.pulse();
+      } catch (err) {
+        status.textContent = (err as Error).message;
+        btn.disabled = false;
+      }
+    });
+  });
+</script>

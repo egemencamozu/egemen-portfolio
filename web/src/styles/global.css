@@ -1,0 +1,154 @@
+/*
+  VOICE   calm, precise, a little uncanny: the site behaves like a mind at work
+  IDEA    one field of points carries every page (portrait, clusters, layers, ring)
+  PICTURE the 3D point portrait, dragged, disturbed by the cursor, settling again
+  TYPE    Host Grotesk for everything, Newsreader italic for the voice
+  COLOUR  paper and graphite, one attention blue
+*/
+:root {
+  color-scheme: light dark;
+  --paper: #f2f1ec;
+  --ink: #141414;
+  --mute: #5d5c57;
+  --line: #d8d6ce;
+  --accent: #2948ff;
+  --accent-ink: #ffffff;
+  --panel: rgba(242, 241, 236, 0.86);
+  --max: 1240px;
+  --pad: clamp(18px, 4vw, 48px);
+  --sans: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Newsreader', Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121311;
+    --ink: #ebe9e2;
+    --mute: #a3a199;
+    --line: #2c2d2a;
+    --accent: #8394ff;
+    --accent-ink: #0d0e0c;
+    --panel: rgba(18, 19, 17, 0.86);
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 17px/1.6 var(--sans); overflow-x: clip; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+em { font-family: var(--serif); font-style: italic; font-weight: 300; letter-spacing: 0; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- the field behind everything ---------- */
+#field {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0;
+  touch-action: pan-y; cursor: grab; view-transition-name: field;
+}
+#field.is-dragging { cursor: grabbing; }
+::view-transition-group(field) { animation: none; }
+
+/* content sits above the canvas but lets the pointer through its empty areas */
+.shell { position: relative; z-index: 1; pointer-events: none; min-height: 100vh; display: flex; flex-direction: column; }
+.shell :is(a, button, input, textarea, select, label, p, h1, h2, h3, h4, li, dd, dt, figure, img, pre, blockquote, form, table, [data-solid]) { pointer-events: auto; }
+
+/* ---------- header / footer ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+  padding: 18px var(--pad); max-width: calc(var(--max) + 2 * var(--pad)); width: 100%; margin: 0 auto;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; font-size: 17px; }
+.brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(0.55); opacity: 0.5; } }
+.nav { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; text-decoration: none; }
+.nav a:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
+
+.foot {
+  margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px;
+  padding: 28px var(--pad) 32px; max-width: calc(var(--max) + 2 * var(--pad)); width: 100%; margin-inline: auto;
+  font-size: 14px; color: var(--mute);
+}
+.foot ul { display: flex; flex-wrap: wrap; gap: 18px; list-style: none; margin: 0; padding: 0; }
+
+/* ---------- page frame ---------- */
+main { width: 100%; max-width: calc(var(--max) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); flex: 1; }
+.lede { max-width: 34rem; }
+h1, h2, h3 { font-weight: 400; letter-spacing: -0.025em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(44px, 6.6vw, 96px); line-height: 1; }
+h2 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; }
+h3 { font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; max-width: 64ch; }
+.big { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; color: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+.muted { color: var(--mute); }
+.small { font-size: 14px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 26px;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 16px;
+  text-decoration: none; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ---------- streaming words ---------- */
+.is-streaming .tok { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(0.18em);
+  animation: tok 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--offset, 0ms) + var(--i) * var(--step, 24ms)); }
+@keyframes tok { to { opacity: 1; filter: none; transform: none; } }
+
+/* ---------- page transition: old words blur out, field keeps moving ---------- */
+::view-transition-old(root) { animation: 0.28s ease both out-blur; }
+::view-transition-new(root) { animation: 0.2s ease 0.12s both in-fade; }
+@keyframes out-blur { to { opacity: 0; filter: blur(8px); } }
+@keyframes in-fade { from { opacity: 0; } }
+
+/* ---------- media ---------- */
+.media { display: block; width: 100%; height: auto; border-radius: 6px; background-size: cover; background-position: center; color: transparent; }
+
+/* ---------- lists of work and notes ---------- */
+.index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.index > li { border-bottom: 1px solid var(--line); }
+.index a.item {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; gap: 6px 28px; align-items: baseline;
+  padding: 22px 4px; text-decoration: none; transition: padding 0.25s, background 0.25s;
+}
+.index a.item:hover { padding-inline: 14px; background: var(--panel); color: var(--ink); }
+.index .t { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.015em; line-height: 1.15; }
+.index .d { color: var(--mute); }
+.index .y { color: var(--mute); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 760px) { .index a.item { grid-template-columns: 1fr auto; } .index .d { grid-column: 1 / -1; } }
+
+.panel { background: var(--panel); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.chips li { border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; font-size: 14px; }
+
+/* ---------- long-form reading ---------- */
+.prose { max-width: 68ch; font-size: 18px; line-height: 1.7; }
+.prose h2 { font-size: 30px; margin: 1.6em 0 0.5em; }
+.prose h3 { font-size: 22px; margin: 1.4em 0 0.4em; }
+.prose pre { background: color-mix(in srgb, var(--ink) 6%, var(--paper)); padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+.prose code { font-size: 0.9em; }
+.prose blockquote { margin: 1.2em 0; padding-left: 18px; border-left: 2px solid var(--accent); font-family: var(--serif); font-style: italic; font-size: 21px; }
+
+/* ---------- forms ---------- */
+.field-input { display: grid; gap: 6px; }
+.field-input label { font-size: 14px; color: var(--mute); }
+.field-input :is(input, textarea, select) {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; width: 100%;
+}
+.field-input :is(input, textarea, select):focus { border-color: var(--ink); outline: none; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.skeleton { height: 1.2em; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .is-streaming .tok { opacity: 1; filter: none; transform: none; }
+}

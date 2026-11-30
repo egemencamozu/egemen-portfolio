@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base section="home">
+  <main data-page="home" data-field="portrait" data-field-x="0.7" data-field-y="0.5" data-field-scale="0.36" data-field-y-mobile="0.27" data-field-scale-mobile="0.3">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 data-stream>I build software<br />that <em>learns</em>.</h1>
+        <p class="big lede" data-stream>
+          I’m {SITE.name}, a final-year computer engineering student. These days I work on AI, and on the
+          systems that make it fast, reliable and affordable.
+        </p>
+        <div class="row">
+          <a class="btn solid" href="/work/">See my work</a>
+          <a class="btn" href="/contact/">Get in touch</a>
+        </div>
+      </div>
+      <p class="hint small muted" aria-hidden="true">Drag me around. Then try to mess up my hair.</p>
+    </section>
+
+    <section class="featured" aria-labelledby="featured-h">
+      <div class="featured-head">
+        <h2 id="featured-h">Recent work</h2>
+        <a href="/work/" class="small">All projects →</a>
+      </div>
+      <ul class="index" id="featured-list">
+        <li><div class="skeleton" style="margin:26px 0;width:60%"></div></li>
+        <li><div class="skeleton" style="margin:26px 0;width:45%"></div></li>
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .hero {
+    min-height: calc(100svh - 80px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    padding-bottom: clamp(40px, 9vh, 96px);
+    position: relative;
+  }
+  .hero-copy { display: grid; gap: 26px; }
+  .hero-copy p { margin: 0; }
+  .hint { position: absolute; right: 0; bottom: clamp(40px, 9vh, 96px); margin: 0; max-width: 18ch; text-align: right; pointer-events: none; }
+  .featured { padding: 40px 0 80px; }
+  .featured-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 56vh; }
+    .hint { display: none; }
+  }
+</style>
+
+<script>
+  import { getProjects, projectHref } from '../lib/api';
+  import { field } from '../lib/field';
+
+  document.addEventListener('astro:page-load', async () => {
+    const list = document.getElementById('featured-list');
+    if (!list || !document.querySelector('[data-page="home"]')) return;
+    try {
+      const projects = (await getProjects()).slice(0, 3);
+      list.replaceChildren(
+        ...projects.map((p) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'item';
+          a.href = projectHref(p.slug);
+          const t = Object.assign(document.createElement('span'), { className: 't', textContent: p.title });
+          const d = Object.assign(document.createElement('span'), { className: 'd', textContent: p.summary });
+          const y = Object.assign(document.createElement('span'), { className: 'y', textContent: String(p.year) });
+          a.append(t, d, y);
+          li.append(a);
+          return li;
+        }),
+      );
+      if (!projects.length) list.innerHTML = '<li class="muted" style="padding:22px 0">Projects are on their way.</li>';
+    } catch {
+      list.innerHTML = '<li class="muted" style="padding:22px 0">Projects could not be loaded right now.</li>';
+    }
+    field.highlight(null);
+  });
+</script>

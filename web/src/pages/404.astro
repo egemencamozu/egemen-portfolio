@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" noindex>
+  <main data-page="404" data-field="drift" data-field-x="0.5" data-field-y="0.5" data-field-scale="0.34" data-field-dim="0.6">
+    <section class="lost">
+      <h1 data-stream>This page <em>drifted</em> off.</h1>
+      <p class="big" data-stream>Whatever was here has scattered. The way back is still there.</p>
+      <div class="row"><a class="btn solid" href="/">Back home</a><a class="btn" href="/work/">See my work</a></div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .lost { padding: clamp(80px, 22vh, 220px) 0 80px; display: grid; gap: 24px; max-width: 640px; }
+  .lost p { margin: 0; }
+</style>

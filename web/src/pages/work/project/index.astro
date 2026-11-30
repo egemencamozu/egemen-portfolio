@@ -1,0 +1,84 @@
+---
+// One template for every project: /work/<slug>/ is rewritten here by
+// staticwebapp.config.json and the content is loaded from the API.
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Project" section="work">
+  <main data-page="project" data-field="clusters" data-field-count="4" data-field-x="0.86" data-field-y="0.2" data-field-scale="0.16" data-field-dim="0.5" data-field-y-mobile="0.08" data-field-scale-mobile="0.12">
+    <article id="project" class="project" aria-live="polite">
+      <div class="skeleton" style="height:64px;width:70%;margin-top:120px"></div>
+      <div class="skeleton" style="margin-top:28px;width:50%"></div>
+    </article>
+    <p class="back"><a href="/work/">← All work</a></p>
+  </main>
+</Base>
+
+<style>
+  .project { padding: clamp(48px, 10vh, 120px) 0 24px; display: grid; gap: 28px; }
+  :global(.project .meta) { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; margin: 0; padding: 22px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+  :global(.project .meta dt) { font-size: 14px; color: var(--mute); }
+  :global(.project .meta dd) { margin: 4px 0 0; }
+  :global(.project figure) { margin: 0; }
+  .back { padding: 24px 0 80px; }
+</style>
+
+<script>
+  import { getProject, image, slugFromLocation } from '../../../lib/api';
+  import { renderMarkdown } from '../../../lib/markdown';
+  import { streamIn } from '../../../lib/stream';
+  import { track } from '../../../lib/analytics';
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids);
+    return e;
+  };
+
+  document.addEventListener('astro:page-load', async () => {
+    const root = document.getElementById('project');
+    if (!root || !document.querySelector('[data-page="project"]')) return;
+    const slug = slugFromLocation('work');
+    try {
+      if (!slug) throw Object.assign(new Error(), { status: 404 });
+      const p = await getProject(slug);
+      document.title = `${p.title} — Egemen Çamözü`;
+      track('project_open', { project_slug: p.slug });
+
+      const h1 = el('h1', { textContent: p.title });
+      h1.dataset.stream = '';
+      const lede = el('p', { className: 'big lede', textContent: p.summary });
+      lede.dataset.stream = '';
+
+      const meta = el('dl', { className: 'meta' });
+      const add = (k: string, v: Node | string) => meta.append(el('div', {}, el('dt', { textContent: k }), el('dd', {}, v)));
+      add('Year', String(p.year));
+      if (p.role) add('Role', p.role);
+      if (p.stack.length) add('Built with', p.stack.join(', '));
+      if (p.links.length) {
+        const links = el('span');
+        p.links.forEach((l, i) => {
+          if (i) links.append(' · ');
+          links.append(el('a', { href: l.url, textContent: l.label, rel: 'noopener', target: '_blank' }));
+        });
+        add('Links', links);
+      }
+
+      const parts: Node[] = [h1, lede, meta];
+      if (p.cover) parts.push(el('figure', {}, image(p.cover, p.title, '(max-width: 1240px) 100vw, 1240px')));
+      if (p.body) {
+        const body = el('div', { className: 'prose' });
+        body.innerHTML = renderMarkdown(p.body); // escaped by renderMarkdown
+        parts.push(body);
+      }
+      root.replaceChildren(...parts);
+      streamIn(root);
+    } catch (e) {
+      const notFound = (e as { status?: number }).status === 404;
+      root.replaceChildren(
+        el('h1', { textContent: notFound ? 'This project isn’t here.' : 'Something went wrong.' }),
+        el('p', { className: 'big', textContent: notFound ? 'It may have moved or been unpublished.' : 'The project could not be loaded. Please try again in a moment.' }),
+      );
+    }
+  });
+</script>

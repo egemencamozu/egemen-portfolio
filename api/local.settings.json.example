@@ -1,0 +1,21 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+
+    "COSMOS_ENDPOINT": "https://cosmos-egp-xxxxx.documents.azure.com:443/",
+    "COSMOS_DATABASE": "portfolio",
+    "COSMOS_CONTAINER": "items",
+
+    "ENTRA_TENANT_ID": "your-tenant-id",
+    "ENTRA_CLIENT_ID": "web-app-client-id",
+
+    "MEDIA_BUCKET": "egemen-portfolio-media-xxxxx",
+    "MEDIA_REGION": "eu-central-1",
+    "MEDIA_CALLBACK_SECRET": "local-only-secret"
+  },
+  "Host": {
+    "CORS": "http://localhost:4321"
+  }
+}

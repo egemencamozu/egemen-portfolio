@@ -1,0 +1,27 @@
+# dependencies and builds
+node_modules/
+dist/
+.astro/
+*.zip
+
+# local settings and env files (may contain values you do not want public)
+.env
+.env.*
+!.env.example
+local.settings.json
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan
+crash.log
+plan-*.txt
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

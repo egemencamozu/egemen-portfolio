@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Admin" section="admin" noindex>
+  <main data-page="admin" data-field="drift" data-field-x="0.5" data-field-y="0.5" data-field-scale="0.4" data-field-dim="0.22">
+    <section id="signed-out" class="gate">
+      <h1>Admin</h1>
+      <p class="big">Sign in with the Microsoft account that manages this site.</p>
+      <div class="row"><button id="sign-in" class="btn solid" type="button">Sign in with Microsoft</button></div>
+    </section>
+
+    <section id="app" hidden>
+      <div class="bar">
+        <h1 class="h">Admin</h1>
+        <div class="row"><span id="who" class="muted small"></span><button id="sign-out" class="btn" type="button">Sign out</button></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" data-tab="projects" aria-selected="true">Projects</button>
+        <button role="tab" data-tab="posts" aria-selected="false">Notes</button>
+        <button role="tab" data-tab="images" aria-selected="false">Images</button>
+        <button role="tab" data-tab="cv" aria-selected="false">CV</button>
+        <button role="tab" data-tab="messages" aria-selected="false">Messages</button>
+      </div>
+      <div id="panel" class="panel-box" role="tabpanel"></div>
+    </section>
+    <p id="admin-status" role="status" class="small"></p>
+  </main>
+</Base>
+
+<style>
+  .gate { padding: clamp(80px, 20vh, 200px) 0 80px; display: grid; gap: 20px; max-width: 560px; }
+  .gate p { margin: 0; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 40px 0 20px; }
+  .h { font-size: 40px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .tabs button { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .panel-box { background: var(--panel); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 3vw, 28px); margin-bottom: 40px; }
+  #admin-status { min-height: 1.5em; }
+  :global(.adm-list) { list-style: none; margin: 0 0 20px; padding: 0; }
+  :global(.adm-list li) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  :global(.adm-form) { display: grid; gap: 16px; max-width: 760px; }
+  :global(.adm-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  :global(.adm-grid figure) { margin: 0; font-size: 13px; }
+  :global(.adm-grid img) { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; border-radius: 6px; background: var(--line); }
+  :global(.adm-msg) { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  :global(.adm-msg p) { white-space: pre-wrap; }
+  :global(.tag) { font-size: 13px; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--line); }
+</style>
+
+<script>
+  import { startAdmin } from '../../lib/admin';
+  startAdmin();
+</script>
