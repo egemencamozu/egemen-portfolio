@@ -104,9 +104,11 @@ gh auth login
 
 **2. Bootstrap (once)**
 
+The GitHub repository must exist first: the OIDC trust on both clouds is tied to its numeric IDs (`owner@owner-id/repo@repo-id`). Get them with `gh api repos/OWNER/REPO --jq '.owner.id, .id'`. If the repository is deleted and recreated, update `github_repo_id` and apply bootstrap again.
+
 ```bash
 cd infra/bootstrap
-cp terraform.tfvars.example terraform.tfvars   # fill in subscription id and GitHub owner
+cp terraform.tfvars.example terraform.tfvars   # fill in subscription id, GitHub owner and both IDs
 terraform init
 terraform apply
 # move this stack's state into the remote backend:

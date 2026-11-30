@@ -14,6 +14,16 @@ variable "github_repo" {
   default     = "egemen-portfolio"
 }
 
+variable "github_owner_id" {
+  description = "Numeric owner ID: gh api repos/OWNER/REPO --jq .owner.id"
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Numeric repository ID: gh api repos/OWNER/REPO --jq .id (changes if the repository is deleted and recreated)."
+  type        = string
+}
+
 variable "location" {
   description = "Azure region. Student subscriptions sometimes allow only some regions; change this if apply is refused."
   type        = string
@@ -30,7 +40,8 @@ locals {
   project = "egemen-portfolio"
   short   = "egp" # for names with tight length limits (storage accounts, key vaults)
   suffix  = random_string.suffix.result
-  repo    = "${var.github_owner}/${var.github_repo}"
+  # GitHub's immutable OIDC subject format: owner@owner-id/repo@repo-id.
+  repo = "${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
 
   tags = {
     project    = local.project

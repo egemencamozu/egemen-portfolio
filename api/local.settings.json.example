@@ -12,7 +12,7 @@
     "ENTRA_CLIENT_ID": "web-app-client-id",
 
     "MEDIA_BUCKET": "egemen-portfolio-media-xxxxx",
-    "MEDIA_REGION": "eu-central-1",
+    "MEDIA_REGION": "eu-north-1",
     "MEDIA_CALLBACK_SECRET": "local-only-secret"
   },
   "Host": {
