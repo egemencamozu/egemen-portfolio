@@ -3,8 +3,10 @@ data "aws_caller_identity" "current" {}
 # ---------- Terraform state (AWS stack) ----------
 # S3 native locking (use_lockfile) replaces the old DynamoDB lock table.
 
+# S3 names are global, so the account ID keeps them unique if the project
+# ever moves to another AWS account.
 resource "aws_s3_bucket" "state" {
-  bucket = "${local.project}-tfstate-${local.suffix}"
+  bucket = "${local.project}-tfstate-${local.suffix}-${local.acct}"
 }
 
 resource "aws_s3_bucket_versioning" "state" {

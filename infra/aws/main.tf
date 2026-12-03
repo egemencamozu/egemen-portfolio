@@ -6,8 +6,10 @@ data "aws_caller_identity" "current" {}
 #   media/<mediaId>/<variant>  derived files, written by the Lambda
 # =====================================================================
 
+# S3 names are global, so the account ID keeps them unique if the project
+# ever moves to another AWS account.
 resource "aws_s3_bucket" "media" {
-  bucket = "${local.name}-media-${var.suffix}"
+  bucket = "${local.name}-media-${var.suffix}-${data.aws_caller_identity.current.account_id}"
 }
 
 resource "aws_s3_bucket_public_access_block" "media" {
