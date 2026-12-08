@@ -194,7 +194,7 @@ A custom domain adds about $10–15 a year.
 
 **Actual cost (8 Dec 2026): Azure $0.00, AWS $0.05 (Secrets Manager)**
 
-The AWS figure is for the current account, in use since 4 December. Both clouds have a $2 monthly budget alert.
+The Azure portal shows this as "< $0.01" (storage and Key Vault operations). The AWS figure is for the current account, in use since 4 December. Both clouds have a $2 monthly budget alert.
 
 ![Azure actual cost](docs/cost-azure.png)
 
