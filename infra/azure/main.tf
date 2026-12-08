@@ -31,6 +31,12 @@ resource "azurerm_static_web_app" "site" {
   sku_tier            = "Free"
   sku_size            = "Free"
   tags                = local.tags
+
+  # Azure records these on its side. The site is uploaded by GitHub Actions
+  # with a deployment token, so Terraform leaves them alone.
+  lifecycle {
+    ignore_changes = [repository_url, repository_branch]
+  }
 }
 
 resource "azurerm_static_web_app_custom_domain" "site" {
@@ -224,6 +230,9 @@ resource "azurerm_function_app_flex_consumption" "api" {
   }
 
   site_config {
+    # Set here, not in app_settings: the provider reads it back into this field.
+    application_insights_connection_string = local.kv_ref["appinsights-conn"]
+
     cors {
       allowed_origins     = concat(local.site_origins, ["http://localhost:4321"])
       support_credentials = false
@@ -231,11 +240,10 @@ resource "azurerm_function_app_flex_consumption" "api" {
   }
 
   app_settings = {
-    AzureWebJobsStorage__accountName      = azurerm_storage_account.func.name
-    AzureWebJobsStorage__credential       = "managedidentity"
-    AzureWebJobsStorage__clientId         = azurerm_user_assigned_identity.api.client_id
-    AZURE_CLIENT_ID                       = azurerm_user_assigned_identity.api.client_id # used by DefaultAzureCredential (Cosmos)
-    APPLICATIONINSIGHTS_CONNECTION_STRING = local.kv_ref["appinsights-conn"]
+    AzureWebJobsStorage__accountName = azurerm_storage_account.func.name
+    AzureWebJobsStorage__credential  = "managedidentity"
+    AzureWebJobsStorage__clientId    = azurerm_user_assigned_identity.api.client_id
+    AZURE_CLIENT_ID                  = azurerm_user_assigned_identity.api.client_id # used by DefaultAzureCredential (Cosmos)
 
     COSMOS_ENDPOINT  = azurerm_cosmosdb_account.main.endpoint
     COSMOS_DATABASE  = azurerm_cosmosdb_sql_database.main.name

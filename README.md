@@ -184,11 +184,9 @@ A custom domain adds about $10–15 a year.
 
 ## Lessons learned
 
-- **AWS runs in `eu-north-1`.** The account is a "new AWS experience" project, locked to its home region by an AWS-managed service control policy (SCP). Only `eu-north-1`, `us-east-1` and `us-west-2` are allowed.
+- **The AWS side moved to a second account.** The first account was closed by AWS pending a review and could no longer be reached, so the project moved to a new account (`922597443734`), still in `eu-north-1`. Because everything is Terraform, the move meant removing the old AWS resources from the bootstrap state, applying again, updating two GitHub variables and running the Deploy workflow; on Azure only the AWS secrets and the media bucket name had to change. S3 bucket names are global and the old ones were still taken, so both buckets now end in the account ID. No files were copied over from the old account. The new account is on the Paid plan.
 - **Azure runs in `swedencentral`, with Static Web Apps in `eastus2`.** West Europe refused new customers, first for storage and then for Static Web Apps. Static Web Apps only supports a few regions, so it could not follow the rest to `swedencentral`.
 - **A clean Azure install takes two applies.** On a clean environment the first `terraform apply` of `infra/azure` stops at the Function App with an azurerm provider bug ("inconsistent final plan", CORS block count) because the Static Web App hostname is unknown at plan time; running apply again completes it.
-
-> **Before 30 May 2027:** the AWS account is on the Free plan until that date. Upgrade it to the Paid plan before then, or the AWS side of the site stops.
 
 ## Contribution
 
