@@ -20,6 +20,8 @@ const nav = [
   { href: '/contact/', label: 'Contact', key: 'contact' },
 ];
 const year = new Date().getFullYear();
+// The Lab note that explains the architecture (production URLs are rewritten, dev uses ?slug=).
+const builtWith = import.meta.env.DEV ? '/lab/post/?slug=how-this-site-is-built' : '/lab/how-this-site-is-built/';
 ---
 
 <!doctype html>
@@ -65,7 +67,7 @@ const year = new Date().getFullYear();
           {SITE.email && <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>}
           {SITE.github && <li><a href={SITE.github} rel="me noopener">GitHub</a></li>}
           {SITE.linkedin && <li><a href={SITE.linkedin} rel="me noopener">LinkedIn</a></li>}
-          <li><a href="/lab/" data-built-with>How this site is built</a></li>
+          <li><a href={builtWith} data-built-with>How this site is built</a></li>
         </ul>
       </footer>
     </div>

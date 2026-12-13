@@ -145,7 +145,9 @@ class Field {
     // Start as a scattered cloud that pulls itself together on first paint.
     const start = shapes.drift(this.n);
     this.pts = start.map(([x, y, z]) => ({ x: x * 1.6, y: y * 1.6, z, vx: 0, vy: 0, vz: 0, tx: x, ty: y, tz: z, delay: 0, group: 0 }));
-    this.pts.forEach((p, i) => (p.group = i));
+    // Aim at the current shape now: set() only retargets when the shape changes,
+    // so a first visit to a page whose shape is the default would never form.
+    this.retarget();
 
     fetch('/portrait.json')
       .then((r) => (r.ok ? r.json() : null))
