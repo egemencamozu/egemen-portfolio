@@ -2,7 +2,7 @@
 
 Live site: https://gentle-smoke-0b3b48c0f.8.azurestaticapps.net
 
-Demo video: TODO
+Demo video: https://youtu.be/9i2Hx1kP85o
 
 A personal portfolio whose picture is a field of a few thousand points: Egemen’s 3D portrait on the home page, project clusters on Work, network layers in the Lab, a listening ring on Contact. Visitors can drag it, disturb it with the cursor and watch it settle again. Behind it is a small, complete cloud application split across **Microsoft Azure** and **Amazon Web Services**, built with Terraform and deployed by GitHub Actions over OIDC.
 
